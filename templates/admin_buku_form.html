@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Buku' if buku else 'Tambah Buku' }}{% endblock %}
+{% block content %}
+<h2 class="page-title">{{ 'Edit Buku' if buku else 'Tambah Buku' }}</h2>
+<form method="post" class="card-form">
+  <label>Judul *</label>
+  <input name="judul" required value="{{ buku.judul if buku else '' }}">
+
+  <label>Penulis *</label>
+  <input name="penulis" required value="{{ buku.penulis if buku else '' }}">
+
+  <div class="form-grid">
+    <div>
+      <label>Tahun Terbit *</label>
+      <input name="tahun_terbit" type="number" required value="{{ buku.tahun_terbit if buku else '' }}">
+    </div>
+    <div>
+      <label>Penerbit</label>
+      <input name="penerbit" value="{{ buku.penerbit if buku else '' }}">
+    </div>
+  </div>
+
+  <label>Kategori</label>
+  <select name="id_kategori">
+    {% for k in kategori %}
+    <option value="{{ k.id_kategori }}" {{ 'selected' if buku and buku.id_kategori == k.id_kategori }}>
+      {{ k.nama_kategori }}
+    </option>
+    {% endfor %}
+  </select>
+  <label>atau tambah kategori baru</label>
+  <input name="kategori_baru" placeholder="mis. Komik">
+
+  <label>Sinopsis</label>
+  <textarea name="sinopsis" rows="3">{{ buku.sinopsis if buku else '' }}</textarea>
+
+  <label>Lokasi Rak</label>
+  <input name="lokasi_rak" value="{{ buku.lokasi_rak if buku else '' }}">
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a href="{{ url_for('admin_buku') }}" class="btn btn-outline">Batal</a>
+  </div>
+</form>
+{% endblock %}

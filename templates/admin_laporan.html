@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Cetak Laporan{% endblock %}
+{% block content %}
+<div class="page-head-row no-print">
+  <h2 class="page-title">Laporan Peminjaman</h2>
+  <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak</button>
+</div>
+
+<form method="get" class="filter-form no-print">
+  <label>Dari</label>
+  <input type="date" name="dari" value="{{ dari }}">
+  <label>Sampai</label>
+  <input type="date" name="sampai" value="{{ sampai }}">
+  <button class="btn btn-outline">Filter</button>
+  <a href="{{ url_for('admin_laporan') }}" class="btn btn-outline">Reset</a>
+</form>
+
+<div class="report-header">
+  <h3>Laporan Transaksi Perpustakaan Digital Kampus</h3>
+  <p>Periode: {% if dari %}{{ dari }}{% else %}—{% endif %} s/d {% if sampai %}{{ sampai }}{% else %}sekarang{% endif %}</p>
+</div>
+
+<div class="stat-grid report-stats">
+  <div class="stat-card"><b>{{ total_transaksi }}</b><span>Total Transaksi</span></div>
+  <div class="stat-card"><b>{{ dikembalikan }}</b><span>Sudah Dikembalikan</span></div>
+  <div class="stat-card"><b>Rp {{ total_denda | ribuan }}</b><span>Total Denda</span></div>
+</div>
+
+<div class="table-wrap">
+<table class="data-table report-table">
+  <thead><tr>
+    <th>NIM</th><th>Nama</th><th>Judul Buku</th><th>Tgl Pinjam</th>
+    <th>Jatuh Tempo</th><th>Tgl Kembali</th><th>Status</th><th>Denda</th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.nim }}</td>
+    <td>{{ r.nama }}</td>
+    <td>{{ r.judul }}</td>
+    <td>{{ tgl_id(r.tanggal_pinjam) }}</td>
+    <td>{{ tgl_id(r.jatuh_tempo) }}</td>
+    <td>{{ tgl_id(r.tanggal_kembali) }}</td>
+    <td>{{ r.status }}</td>
+    <td>Rp {{ (r.denda or 0) | ribuan }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">Tidak ada data pada periode ini.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="report-sign no-print">
+  <p>Dicetak oleh: {{ session.nama }}</p>
+</div>
+{% endblock %}

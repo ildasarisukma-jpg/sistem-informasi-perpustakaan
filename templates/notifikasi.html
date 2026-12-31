@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Notifikasi{% endblock %}
+{% block content %}
+<div class="page-head-row">
+  <h2 class="page-title">Notifikasi</h2>
+  <form method="post" action="{{ url_for('notif_baca_semua') }}">
+    <button class="btn btn-outline btn-sm">Tandai semua dibaca</button>
+  </form>
+</div>
+
+{% if rows %}
+<div class="notif-list">
+  {% for n in rows %}
+  <div class="notif-card {{ 'notif-unread' if not n.dibaca }}">
+    <div class="notif-icon">
+      {% if n.jenis == 'peminjaman' %}📤
+      {% elif n.jenis == 'perpanjangan' %}🔁
+      {% elif n.jenis == 'pengembalian' %}📥
+      {% else %}⏰{% endif %}
+    </div>
+    <div class="notif-body">
+      <div class="notif-title">{{ n.judul }}</div>
+      <div class="notif-text">{{ n.isi }}</div>
+      <div class="notif-time">{{ n.waktu_kirim[:16] | replace('T',' ') }}</div>
+    </div>
+    {% if not n.dibaca %}
+    <form method="post" action="{{ url_for('notif_baca', id_notif=n.id_notifikasi) }}">
+      <button class="btn btn-sm btn-outline">✓</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">Belum ada notifikasi.</div>
+{% endif %}
+{% endblock %}

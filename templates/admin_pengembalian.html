@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Proses Pengembalian{% endblock %}
+{% block content %}
+<h2 class="page-title">Proses Pengembalian Buku</h2>
+<p class="muted">Denda keterlambatan Rp {{ denda_per_hari | ribuan }} / hari.</p>
+
+{% for p in rows %}
+<div class="return-card">
+  <div class="loan-head">
+    <div>
+      <div class="loan-title">{{ p.judul }}</div>
+      <div class="loan-sub">{{ p.nama }} ({{ p.nim }}) · {{ p.kode_eksemplar }}</div>
+    </div>
+    <span class="badge-status status-{{ p.status }}">{{ p.status }}</span>
+  </div>
+  <div class="loan-line">📅 Pinjam {{ tgl_id(p.tanggal_pinjam) }} · ⏰ Jatuh tempo {{ tgl_id(p.jatuh_tempo) }}</div>
+  {% if p.late_days > 0 %}
+  <div class="loan-line late-text">Terlambat {{ p.late_days }} hari → denda Rp {{ (p.late_days * denda_per_hari) | ribuan }}</div>
+  {% else %}
+  <div class="loan-line">Masih dalam masa pinjam.</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('admin_proses_kembali', id_peminjaman=p.id_peminjaman) }}" class="return-form">
+    <label>Kondisi buku saat kembali</label>
+    <select name="kondisi">
+      <option value="baik">Baik</option>
+      <option value="rusak">Rusak</option>
+      <option value="hilang">Hilang</option>
+    </select>
+    <label>Catatan</label>
+    <input name="catatan" placeholder="Opsional">
+    <button class="btn btn-primary">Proses Kembalikan</button>
+  </form>
+</div>
+{% else %}
+<div class="empty-state">Tidak ada buku yang sedang dipinjam.</div>
+{% endfor %}
+{% endblock %}

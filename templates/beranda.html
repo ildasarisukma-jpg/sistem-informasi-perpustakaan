@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Beranda — Perpustakaan Digital{% endblock %}
+{% block content %}
+<h2 class="page-title">Jelajahi Koleksi</h2>
+
+<form method="get" action="{{ url_for('beranda') }}" class="search-bar">
+  <input type="text" name="q" value="{{ q }}" placeholder="Cari judul atau penulis">
+  <button type="submit" class="btn btn-primary">Cari</button>
+</form>
+
+<div class="chip-row">
+  {% for k in kategori_list %}
+  <a href="{{ url_for('beranda', q=q, kategori=k) }}"
+     class="chip {{ 'chip-active' if kategori == k }}">{{ k }}</a>
+  {% endfor %}
+</div>
+
+{% if books %}
+<div class="book-list">
+  {% for b in books %}
+  <a href="{{ url_for('detail_buku', id_buku=b.id_buku) }}" class="book-card">
+    <div class="book-cover cover-{{ loop.index0 % 4 }}">📘</div>
+    <div class="book-meta">
+      <div class="book-title">{{ b.judul }}</div>
+      <div class="book-author">{{ b.penulis }} · {{ b.tahun_terbit }}</div>
+      <div class="book-stok {{ 'stok-habis' if b.tersedia == 0 }}">
+        {% if b.tersedia > 0 %}Tersedia {{ b.tersedia }} eksemplar{% else %}Stok habis{% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">Tidak ada buku yang cocok dengan pencarian Anda.</div>
+{% endif %}
+{% endblock %}

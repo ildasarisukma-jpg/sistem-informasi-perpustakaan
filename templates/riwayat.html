@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Peminjaman{% endblock %}
+{% block content %}
+<h2 class="page-title">Riwayat Peminjaman</h2>
+
+<div class="tabs">
+  <a href="{{ url_for('riwayat', tab='aktif') }}" class="tab {{ 'tab-active' if tab == 'aktif' }}">Aktif</a>
+  <a href="{{ url_for('riwayat', tab='selesai') }}" class="tab {{ 'tab-active' if tab == 'selesai' }}">Selesai</a>
+</div>
+
+{% if rows %}
+<div class="loan-list">
+  {% for r in rows %}
+  <div class="loan-card">
+    <div class="loan-head">
+      <div>
+        <div class="loan-title">{{ r.judul }}</div>
+        <div class="loan-sub">{{ r.penulis }} · {{ r.nama_kategori }} · {{ r.kode_eksemplar }}</div>
+      </div>
+      <span class="badge-status status-{{ r.status }}">
+        {% if r.status == 'aktif' %}Aktif
+        {% elif r.status == 'terlambat' %}Terlambat
+        {% else %}Selesai{% endif %}
+      </span>
+    </div>
+
+    {% if r.status in ('aktif','terlambat') %}
+      <div class="loan-line">📅 Pinjam : {{ tgl_id(r.tanggal_pinjam) }}</div>
+      <div class="loan-line {{ 'late-text' if r.status == 'terlambat' }}">
+        ⏰ Jatuh tempo : {{ tgl_id(r.jatuh_tempo) }}
+        {% if r.status == 'terlambat' %}(terlambat {{ r.terlambat_hari }} hari){% endif %}
+      </div>
+      {% if r.status == 'terlambat' %}
+      <div class="loan-line late-text">Denda berjalan : Rp {{ (r.terlambat_hari * 1000) | ribuan }}</div>
+      {% endif %}
+      {% if r.jumlah_perpanjangan < 1 %}
+      <form method="post" action="{{ url_for('perpanjang', id_peminjaman=r.id_peminjaman) }}">
+        <button type="submit" class="btn btn-outline btn-block">Perpanjang</button>
+      </form>
+      {% else %}
+      <div class="muted small">Sudah diperpanjang {{ r.jumlah_perpanjangan }}x (maksimal 1x)</div>
+      {% endif %}
+    {% else %}
+      <div class="loan-line">📅 Pinjam : {{ tgl_id(r.tanggal_pinjam) }}</div>
+      <div class="loan-line">✅ Dikembalikan : {{ tgl_id(r.tanggal_kembali) }}</div>
+      <div class="loan-line">Kondisi buku : {{ r.kondisi_eksemplar or 'baik' }}
+        {% if r.denda and r.denda > 0 %} · Denda Rp {{ r.denda | ribuan }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">Belum ada peminjaman pada tab ini.</div>
+{% endif %}
+{% endblock %}

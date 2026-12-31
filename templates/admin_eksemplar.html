@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Eksemplar — {{ buku.judul }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_buku') }}" class="back-link">← Kelola Buku</a>
+<h2 class="page-title">Eksemplar: {{ buku.judul }}</h2>
+
+<div class="table-wrap">
+<table class="data-table">
+  <thead><tr><th>Kode</th><th>Status</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+    <tr>
+      <td>{{ e.kode_eksemplar }}</td>
+      <td><span class="badge-status status-{{ e.status }}">{{ e.status }}</span></td>
+      <td>{{ e.kondisi }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_eksemplar_hapus', id_eks=e.id_eksemplar) }}"
+              onsubmit="return confirm('Hapus eksemplar ini?')">
+          <button class="btn btn-sm btn-danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h3 class="section-title">Tambah Eksemplar</h3>
+<form method="post" class="card-form form-inline">
+  <select name="status">
+    <option value="tersedia">tersedia</option>
+    <option value="rusak">rusak</option>
+    <option value="hilang">hilang</option>
+  </select>
+  <select name="kondisi">
+    <option value="baik">baik</option>
+    <option value="rusak">rusak</option>
+    <option value="hilang">hilang</option>
+  </select>
+  <button class="btn btn-primary">Tambah</button>
+</form>
+{% endblock %}

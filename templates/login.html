@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Login — Perpustakaan Digital{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo-box">📖</div>
+    <h1>Perpustakaan Kampus</h1>
+    <p class="auth-sub">Masuk untuk meminjam dan mengelola buku</p>
+
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" data-panel="panel-mhs">Mahasiswa</button>
+      <button type="button" class="role-tab" data-panel="panel-pst">Pustakawan</button>
+    </div>
+
+    <form id="panel-mhs" method="post" action="{{ url_for('login') }}" class="auth-form">
+      <input type="hidden" name="role" value="mahasiswa">
+      <label>NIM</label>
+      <input type="text" name="nim" placeholder="NIM" required autofocus>
+      <label>Kata Sandi</label>
+      <input type="password" name="password" placeholder="Kata sandi" required>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      <a class="forgot-link" href="{{ url_for('lupa_password') }}">Lupa kata sandi ?</a>
+    </form>
+
+    <form id="panel-pst" method="post" action="{{ url_for('login') }}" class="auth-form hidden">
+      <input type="hidden" name="role" value="pustakawan">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Username pustakawan">
+      <label>Kata Sandi</label>
+      <input type="password" name="password" placeholder="Kata sandi">
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+
+    <div class="demo-hint">
+      Demo — Mahasiswa: <code>2021001 / 123456</code><br>
+      Pustakawan: <code>admin / admin123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+  const tabs = document.querySelectorAll('.role-tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.add('hidden'));
+    document.getElementById(t.dataset.panel).classList.remove('hidden');
+  }));
+</script>
+{% endblock %}

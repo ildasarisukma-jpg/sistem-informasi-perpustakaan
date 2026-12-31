@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Pustakawan{% endblock %}
+{% block content %}
+<h2 class="page-title">Dashboard Pustakawan</h2>
+
+<div class="stat-grid">
+  <div class="stat-card"><b>{{ stats.total_buku }}</b><span>Judul Buku</span></div>
+  <div class="stat-card"><b>{{ stats.tersedia }}</b><span>Eksemplar Tersedia</span></div>
+  <div class="stat-card"><b>{{ stats.aktif }}</b><span>Pinjaman Berjalan</span></div>
+  <div class="stat-card"><b>Rp {{ stats.total_denda | ribuan }}</b><span>Total Denda</span></div>
+</div>
+
+<div class="quick-links">
+  <a href="{{ url_for('admin_buku') }}" class="quick-link">📚 Kelola Data Buku</a>
+  <a href="{{ url_for('admin_pengembalian') }}" class="quick-link">↩️ Proses Pengembalian</a>
+  <a href="{{ url_for('admin_laporan') }}" class="quick-link">🖨️ Cetak Laporan</a>
+</div>
+
+<h3 class="section-title">Pinjaman Berjalan</h3>
+<div class="table-wrap">
+<table class="data-table">
+  <thead><tr><th>NIM</th><th>Nama</th><th>Buku</th><th>Jatuh Tempo</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in aktif %}
+    <tr>
+      <td>{{ p.nim }}</td>
+      <td>{{ p.nama }}</td>
+      <td>{{ p.judul }} <small>({{ p.kode_eksemplar }})</small></td>
+      <td>{{ tgl_id(p.jatuh_tempo) }}</td>
+      <td><span class="badge-status status-{{ p.status }}">{{ p.status }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Tidak ada pinjaman berjalan.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

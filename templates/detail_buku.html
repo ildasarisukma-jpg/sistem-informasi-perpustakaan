@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ book.judul }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('beranda') }}" class="back-link">← Detail</a>
+
+<div class="detail-card">
+  <div class="detail-cover cover-0">📕</div>
+  <h2 class="detail-title">{{ book.judul }}</h2>
+  <div class="detail-author">{{ book.penulis }} — {{ book.tahun_terbit }}</div>
+  <div class="detail-cat"><span class="chip chip-static">{{ book.nama_kategori }}</span></div>
+
+  <div class="detail-row"><b>Penerbit</b><span>{{ book.penerbit or '-' }}</span></div>
+  <div class="detail-row"><b>Lokasi Rak</b><span>{{ book.lokasi_rak or '-' }}</span></div>
+  <div class="detail-row">
+    <b>Tersedia</b>
+    <span class="stok-badge">{{ book.tersedia }} eksemplar dari {{ book.total_eksemplar }}</span>
+  </div>
+
+  <div class="sinopsis">
+    <h4>Sinopsis</h4>
+    <p>{{ book.sinopsis or 'Tidak ada sinopsis.' }}</p>
+  </div>
+
+  {% if book.tersedia > 0 %}
+  <form method="post" action="{{ url_for('pinjam_buku', id_buku=book.id_buku) }}">
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Pinjam Buku</button>
+  </form>
+  {% else %}
+  <button class="btn btn-block btn-lg" disabled>Stok Sedang Habis</button>
+  {% endif %}
+</div>
+{% endblock %}

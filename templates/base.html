@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Perpustakaan Digital{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% if session.role == 'mahasiswa' %}
+<header class="topbar">
+  <div class="brand">📚 <span>Perpustakaan Kampus</span></div>
+</header>
+{% elif session.role == 'pustakawan' %}
+<header class="topbar topbar-admin">
+  <div class="brand">🗂️ Panel Pustakawan</div>
+  <nav class="admin-links">
+    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('admin_buku') }}">Data Buku</a>
+    <a href="{{ url_for('admin_pengembalian') }}">Pengembalian</a>
+    <a href="{{ url_for('admin_laporan') }}">Laporan</a>
+    <a href="{{ url_for('logout') }}" class="logout-link">Keluar</a>
+  </nav>
+</header>
+{% endif %}
+
+<main class="container {{ 'admin' if session.role == 'pustakawan' }}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if session.role == 'mahasiswa' %}
+<nav class="bottomnav">
+  <a href="{{ url_for('beranda') }}" class="nav-item {{ 'active' if request.endpoint == 'beranda' }}">
+    🏠<span>Beranda</span>
+  </a>
+  <a href="{{ url_for('riwayat') }}" class="nav-item {{ 'active' if request.endpoint == 'riwayat' }}">
+    📚<span>Riwayat</span>
+  </a>
+  <a href="{{ url_for('notifikasi') }}" class="nav-item {{ 'active' if request.endpoint == 'notifikasi' }}">
+    🔔<span>Notif</span>
+    {% if unread_notif %}<b class="badge">{{ unread_notif }}</b>{% endif %}
+  </a>
+  <a href="{{ url_for('profil') }}" class="nav-item {{ 'active' if request.endpoint == 'profil' }}">
+    👤<span>Profil</span>
+  </a>
+</nav>
+{% endif %}
+
+{% block script %}{% endblock %}
+</body>
+</html>
